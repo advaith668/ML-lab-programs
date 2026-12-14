@@ -1,0 +1,143 @@
+# Naive Bayes Text Classification using 20 Newsgroups Dataset
+# Compare Multinomial Naive Bayes and Bernoulli Naive Bayes
+
+import pandas as pd
+
+from sklearn.datasets import fetch_20newsgroups
+from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.naive_bayes import MultinomialNB, BernoulliNB
+from sklearn.metrics import accuracy_score, f1_score, classification_report
+
+
+categories = [
+    'comp.graphics',
+    'sci.med',
+    'rec.sport.baseball',
+    'talk.politics.misc'
+]
+
+train_data = fetch_20newsgroups(
+    subset='train',
+    categories=categories,
+    remove=('headers', 'footers', 'quotes')
+)
+
+test_data = fetch_20newsgroups(
+    subset='test',
+    categories=categories,
+    remove=('headers', 'footers', 'quotes')
+)
+
+X_train_text = train_data.data
+X_test_text = test_data.data
+
+y_train = train_data.target
+y_test = test_data.target
+
+
+vectorizer = CountVectorizer(
+    stop_words='english'
+)
+
+X_train = vectorizer.fit_transform(X_train_text)
+
+X_test = vectorizer.transform(X_test_text)
+
+# -------------------------
+# Multinomial Naive Bayes
+# -------------------------
+
+mnb = MultinomialNB()
+
+mnb.fit(X_train, y_train)
+
+mnb_pred = mnb.predict(X_test)
+
+mnb_accuracy = accuracy_score(y_test, mnb_pred)
+
+mnb_f1 = f1_score(
+    y_test,
+    mnb_pred,
+    average='weighted'
+)
+
+print("=" * 60)
+print("MULTINOMIAL NAIVE BAYES")
+print("=" * 60)
+
+print("Accuracy :", mnb_accuracy)
+print("F1 Score :", mnb_f1)
+
+print("\nClassification Report")
+
+print(classification_report(
+    y_test,
+    mnb_pred,
+    target_names=train_data.target_names
+))
+
+# -------------------------
+# Bernoulli Naive Bayes
+# -------------------------
+
+binary_vectorizer = CountVectorizer(
+    stop_words='english',
+    binary=True
+)
+
+X_train_binary = binary_vectorizer.fit_transform(X_train_text)
+
+X_test_binary = binary_vectorizer.transform(X_test_text)
+
+bnb = BernoulliNB()
+
+bnb.fit(X_train_binary, y_train)
+
+bnb_pred = bnb.predict(X_test_binary)
+
+bnb_accuracy = accuracy_score(y_test, bnb_pred)
+
+bnb_f1 = f1_score(
+    y_test,
+    bnb_pred,
+    average='weighted'
+)
+
+print("=" * 60)
+print("BERNOULLI NAIVE BAYES")
+print("=" * 60)
+
+print("Accuracy :", bnb_accuracy)
+print("F1 Score :", bnb_f1)
+
+print("\nClassification Report")
+
+print(classification_report(
+    y_test,
+    bnb_pred,
+    target_names=train_data.target_names
+))
+
+
+results = pd.DataFrame({
+    "Model": [
+        "Multinomial Naive Bayes",
+        "Bernoulli Naive Bayes"
+    ],
+
+    "Accuracy": [
+        mnb_accuracy,
+        bnb_accuracy
+    ],
+
+    "F1 Score": [
+        mnb_f1,
+        bnb_f1
+    ]
+})
+
+print("=" * 60)
+print("PERFORMANCE COMPARISON")
+print("=" * 60)
+
+print(results)
