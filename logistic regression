@@ -1,0 +1,137 @@
+import pandas as pd
+import numpy as np
+
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.preprocessing import StandardScaler
+
+from sklearn.metrics import (
+    accuracy_score,
+    precision_score,
+    recall_score,
+    f1_score,
+    classification_report,
+    confusion_matrix
+)
+
+df = pd.read_csv("diabetes.csv")
+
+print("First 5 rows:")
+print(df.head())
+
+print("\nDataset Shape:", df.shape)
+
+X = df.drop("Outcome", axis=1)
+y = df["Outcome"]
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+    y,
+    test_size=0.2,
+    random_state=42
+)
+
+# =========================================
+# Logistic Regression WITHOUT Feature Scaling
+# =========================================
+
+model_without = LogisticRegression(max_iter=1000)
+
+model_without.fit(X_train, y_train)
+
+y_pred_without = model_without.predict(X_test)
+
+print("\n================================")
+print("WITHOUT FEATURE SCALING")
+print("================================")
+
+accuracy_without = accuracy_score(y_test, y_pred_without)
+
+precision_without = precision_score(y_test, y_pred_without)
+
+recall_without = recall_score(y_test, y_pred_without)
+
+f1_without = f1_score(y_test, y_pred_without)
+
+print("Accuracy :", accuracy_without)
+print("Precision:", precision_without)
+print("Recall   :", recall_without)
+print("F1 Score :", f1_without)
+
+print("\nConfusion Matrix")
+print(confusion_matrix(y_test, y_pred_without))
+
+print("\nClassification Report")
+print(classification_report(y_test, y_pred_without))
+
+# =========================================
+# Logistic Regression WITH Feature Scaling
+# =========================================
+
+scaler = StandardScaler()
+
+X_train_scaled = scaler.fit_transform(X_train)
+
+X_test_scaled = scaler.transform(X_test)
+
+model_with = LogisticRegression(max_iter=1000)
+
+model_with.fit(X_train_scaled, y_train)
+
+y_pred_with = model_with.predict(X_test_scaled)
+
+print("\n================================")
+print("WITH FEATURE SCALING")
+print("================================")
+
+accuracy_with = accuracy_score(y_test, y_pred_with)
+
+precision_with = precision_score(y_test, y_pred_with)
+
+recall_with = recall_score(y_test, y_pred_with)
+
+f1_with = f1_score(y_test, y_pred_with)
+
+print("Accuracy :", accuracy_with)
+print("Precision:", precision_with)
+print("Recall   :", recall_with)
+print("F1 Score :", f1_with)
+
+print("\nConfusion Matrix")
+print(confusion_matrix(y_test, y_pred_with))
+
+print("\nClassification Report")
+print(classification_report(y_test, y_pred_with))
+
+# =========================================
+# Comparison
+# =========================================
+
+comparison = pd.DataFrame({
+    "Metric": [
+        "Accuracy",
+        "Precision",
+        "Recall",
+        "F1-Score"
+    ],
+
+    "Without Scaling": [
+        accuracy_without,
+        precision_without,
+        recall_without,
+        f1_without
+    ],
+
+    "With Scaling": [
+        accuracy_with,
+        precision_with,
+        recall_with,
+        f1_with
+    ]
+})
+
+print("\n================================")
+print("Performance Comparison")
+print("================================")
+
+print(comparison)
